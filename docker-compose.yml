@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  adsorbent-simulator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: adsorbent-simulator
+    ports:
+      - "3003:3003"
+      - "4173:4173"
+    environment:
+      - NODE_ENV=production
+      - PORT=3003
+      - CLIENT_PORT=4173
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:4173/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+networks:
+  default:
+    name: adsorbent-network
